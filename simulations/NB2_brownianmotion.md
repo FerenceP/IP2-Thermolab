@@ -89,9 +89,9 @@ Onze simulatie modelleert dus een klein systeem zonder rekening te houden met de
 
 ```python tags=["NB2_init"] editable=true slideshow={"slide_type": ""}
 BOX_SIZE_0 = 10                # Hoogte en lengte startvolume
-N = 40                         # Aantal deeltjes
-V_0 = 1                        # Startsnelheid van deeltjes
-RADIUS = 0.3                   # Straal van moleculen
+N = 400# Aantal deeltjes
+V_0 = 10                        # Startsnelheid van deeltjes
+RADIUS = 0.005                   # Straal van moleculen
 DT = 0.1 * RADIUS / V_0        # Tijdstap om geen botsing te missen
 ```
 
@@ -266,7 +266,7 @@ plt.xlim(-BOX_SIZE_0/2, BOX_SIZE_0/2)
 plt.ylim(-BOX_SIZE_0/2, BOX_SIZE_0/2)
 
 for p in particles:
-    plt.plot(p.r[0], p.r[1], 'k.', ms=25)
+    plt.plot(p.r[0], p.r[1], 'k.', ms=5)
     plt.arrow(p.r[0], p.r[1], p.v[0], p.v[1], 
               head_width=0.05, head_length=0.1, color='red')
 plt.show()
