@@ -102,6 +102,9 @@ def box_collision(particle: ParticleClass):
     if abs(particle.r[1]) + particle.R > BOX_SIZE_0/2: 
         particle.v[1] = -particle.v[1]     
         particle.r[1] = np.sign(particle.r[1]) * (BOX_SIZE_0/2 - particle.R) 
+
+
+print('yo')
 ```
 
 <!-- #region tags=[] -->
