@@ -1,4 +1,4 @@
-   m # NB 1: Deeltjesmodel
+# NB 1: Deeltjesmodel
 
 
 Computer simulaties zijn een belangrijk onderdeel bij natuurkundig onderzoek: wat we niet in het lab kunnen doen, of waar we niet goed aan kunnen meten, kunnen we alsnog bestuderen dankzij simulaties. In deze module leggen we de basis voor natuurkundige computer simulaties en maken we de eerste stappen in ons deeltjes model.
@@ -117,12 +117,10 @@ plt.plot(t,x_1,'r.', markersize=1, label='fietser 1')
 plt.plot(t,x_2,'b.', markersize=1, label='fietser 2')
 
 plt.show()
-
-print(x_2[-1])
 ```
 
 We zien dat bij de eenparige bewegingen de eindafstanden hetzelfde zijn, maar voor de eenparig versnelde bewegingen niet. 
-Door de stapgrootte te vergroten is de eindafstand van de versnelde beweging kleiner. Dit komt doordat 
+Door de stapgrootte te vergroten is de eindafstand van de versnelde beweging kleiner.  
 
 
 ```python
@@ -198,6 +196,7 @@ that_particle = ParticleClass(m=1.0, v=[2.0, 0], r=[5.0, 0.0],R=1.0)
 print("Huidige positie van this_particle " + str(this_particle.r))
 print("Huidige position van that_particle " + str(that_particle.r))
 
+
 # oproepen van de functie 'update_position' met dt = 2.0 seconde
 that_particle.update_position(2.0)
 print("Nieuwe positie van this_particle " + str(this_particle.r))
@@ -226,7 +225,7 @@ Voorspel en controleer vervolgens met onderstaande code.
 ```
 
 
-We voorspellen dat de beginposities zijn: 0, 1, 2 en 3.
+Ik voorspel dat de beginposities zijn: 0, 1, 2 en 3.
 
 ```python
 import numpy as np
@@ -701,7 +700,7 @@ Herinner wat we in Q1 hebben gedaan bij de basics van een numerieke simulatie...
 ```
 
 ```{solution} ex-deeltjesmodel-6
-Tijdens de beweging lijkt de bal per stuiter energie te verliezen, terwijl dit nog niet in de code verwerkt zit. Ons vermoeden is dat de bal meerdere frames onder de grond is, waardoor er iets mis gaat bij het berekenen van de snelheid en positie.
+Tijdens de beweging lijkt de bal per stuiter energie te verliezen, terwijl dit nog niet in de code verwerkt zit. Mijn vermoeden is dat de bal meerdere frames onder de grond is, waardoor er iets mis gaat bij het berekenen van de snelheid en positie.
 ```
 
 Een optie om de simulatie te verbeteren is de tijdstap $\Delta t$ kleiner te maken, maar dan hebben we ook meer geduld meer nodig - het aantal berekeningen schaalt met $\frac{1}{\Delta t}$. Een tweede optie is een meer directe oplossing: We weten dat $a = \mathrm{const.}$ en daarom weten we ook de bewegingsvergelijking van het deeltje!
@@ -1040,7 +1039,7 @@ Wat is de beperkende factor in ons script om het aantal botsingen als functie va
 ```
 
 ```{solution} ex-deeltjes-12
-Jouw antwoord
+Het rechter deeltje botst tegen de rechter muur aan waardoor er meer botsingen ontstaan dan in de video.
 ```
 
 
@@ -1173,7 +1172,7 @@ class ParticleClass:
 dt = 0.1         # time step
 num_steps = 530  # number of time steps
 m1 = 1.0
-m2 = 100.0
+m2 = 50
 
 particleA = ParticleClass(m=m1, v=[0, 0], r=[-4.0, 0.0],R=0.45)  
 particleB = ParticleClass(m=m2, v=[-1, 0], r=[-2.0, 0.0],R=0.45)  
