@@ -356,6 +356,7 @@ plt.figure()
 plt.plot(range(100), energy_tot, 'k.')
 plt.xlabel('$t$')
 plt.ylabel('$E_{kin,tot}$ (J)')
+plt.ylim(19.9999999999999,20.0000000000001)
 plt.show()
 ```
 
@@ -366,7 +367,7 @@ Als je heel nauwkeurig naar de waarde voor de totale kinetische energie kijkt, d
 
 ```{solution} ex-recap-8
 Jouw antwoord hier...
-### YOUR CODE HERE ###
+op de schaal van 10^-13 J, dit komt waarschijnlijk doordat er precies op deze frames een botsing plaatsvindt waardoor 1 deeltje net een andere kinetische energie heeft.
 ```
 
 
@@ -736,7 +737,7 @@ def update(frame):
     heavy_path.set_data(track_x, track_y)
     light_path.set_data(track_x2, track_y2)
 
-    print(botsingen)
+    # print(botsingen)
     return dots, heavy_dot, light_dot, heavy_path, light_path
     
 ani = FuncAnimation(fig, update, frames=400, init_func=init, blit=True, interval=50)
