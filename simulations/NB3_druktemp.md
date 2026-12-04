@@ -32,7 +32,6 @@ Eerst roepen we de juiste pakketten van Python aan en bepalen we de waardes van 
 import numpy as np
 import matplotlib.pyplot as plt
 from matplotlib.animation import FuncAnimation
-
 BOX_SIZE_0 = 10                # Hoogte en lengte startvolume
 N = 40                         # Aantal deeltjes
 V_0 = 1                        # Startsnelheid van deeltjes
@@ -451,8 +450,18 @@ pressures = np.zeros(N_steps, dtype=float)
 times = np.linspace(1, N_steps, N_steps)
 
 create_particles(particles)
+for i in range(100):
+    take_time_step(particles)
+    # vastleggen van druk per tijdstap
+    pressures[i]=pressure
 
-### YOUR CODE HERE ###
+plt.figure()
+plt.xlabel('Time [step]')
+plt.ylabel('Pressure [a.u.]')
+plt.plot(times, pressures, '-r')
+
+plt.show()
+
 
 ```
 
