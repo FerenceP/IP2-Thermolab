@@ -165,7 +165,11 @@ Maak een alternatieve vorm van de functie `create_particles` die alle deeltjes e
 def create_uniform_particles(particles):
     """ Leegmaken en opnieuw aanmaken van deeltjes met uniforme snelheid in lijst """
     particles.clear()
-    ### YOUR CODE HERE ###
+    for i in range(N):
+        vx = 0
+        vy = np.random.uniform(-V_0, V_0)   
+        pos = np.random.uniform(-BOX_SIZE_0/2 + RADIUS, BOX_SIZE_0/2 - RADIUS, 2)
+        particles.append(ParticleClass(m=1.0, v=[vx, vy], r=pos, R=RADIUS))
 ```
 
 
@@ -177,10 +181,31 @@ Creëer `N` deeltjes met deze functie en plot hiervan de kinetische energie in d
 ```python tags=["NB4_numsteps"]
 # Jouw antwoord
 
-#def calculate_num_steps():
-#    return ...
+num_steps = int(2 * BOX_SIZE_0 / (V_0 * DT))
 
-### YOUR CODE HERE ###
+particles = []
+create_uniform_particles(particles)
+
+kinx = []
+kiny = []
+times = []
+
+for i in range(num_steps + 1):
+    kinx.append(sum(0.5 * p.m * p.v[0]**2 for p in particles))
+    kiny.append(sum(0.5 * p.m * p.v[1]**2 for p in particles))
+    times.append(i * DT)
+
+    if i < num_steps:
+        take_time_step(particles)
+
+
+plt.figure()
+plt.plot(times, kinx, label='Kinetische energie x')
+plt.plot(times, kiny, label='Kinetische energie y')
+plt.xlabel('Tijd [a.u.]')
+plt.ylabel('Kinetische energie [a.u.]')
+plt.legend()
+plt.show()
 ```
 
 <!-- #region tags=[] -->
@@ -368,9 +393,29 @@ for i in range(5000):
         tot_counts += partial_counts
 
 norm_counts = tot_counts / 20
-
+bin_centers = (bins[:-1] + bins[1:]) / 2
 def maxwell2d(v,a):
-### YOUR CODE HERE ###
+    return 2 * a * v * np.exp(-a * v**2)
+
+
+val, cov = curve_fit(maxwell2d, bin_centers, norm_counts,
+                      p0=[1], bounds=(0, np.inf))
+
+a = val[0]
+
+m = 1.0
+k_B = 1.0
+
+T = m / (2 * a * k_B)
+
+print("Temperatuur:", T)
+
+v_fit = np.linspace(0, 3 * V_0, 500)
+
+plt.stairs(norm_counts, bins, fill=True, label='Histogram')
+plt.plot(v_fit, maxwell2d(v_fit, a), 'r-', label='Fit')
+plt.legend()
+plt.show()
 ```
 
 ```{exercise}
