@@ -229,6 +229,8 @@ def temperature(particles) -> float:
     Temp = E_kin_avg / k
 
     return Temp
+
+print(temperature(particles))
 ```
 
 <!-- #region tags=[] -->
@@ -450,7 +452,7 @@ pressures = np.zeros(N_steps, dtype=float)
 times = np.linspace(1, N_steps, N_steps)
 
 create_particles(particles)
-for i in range(100):
+for i in range(N_steps):
     take_time_step(particles)
     # vastleggen van druk per tijdstap
     pressures[i]=pressure
@@ -462,7 +464,10 @@ plt.plot(times, pressures, '-r')
 
 plt.show()
 
+```
 
+```python
+print(np.mean(pressures))
 ```
 
 Met de middeling kun je beter zien wat de gemiddelde waarde voor de druk in dit systeem is. Als dit voor jouw simulatie lastig is kan je de factor `alpha` aanpassen in de functie 'handle_walls`, zodat je over een langere periode het gemiddelde neemt. Hou daarbij wel rekening met de eis in [bovenstaande formule](int_norm)
@@ -473,7 +478,7 @@ We kunnen de gevonden druk nu wel uitdrukken in SI-eenheden met behulp van de vo
 ```
 
 ```{solution} ex-druktemp-7
-### YOUR CODE HERE ###
+Doordat de massa van de deeltjes niet klopt en er niet genoeg deeltjes zijn.
 ```
 
 
@@ -485,7 +490,7 @@ Leg op basis van de vormen die je ziet en de bijbehorende wiskunde uit dat dit e
 ```
 
 ```{solution} ex-druktemp-8
-### YOUR CODE HERE ###
+De exponentiële afname is duidelijk zichtbaar in de grafiek: na een piek neemt de druk eerst snel toe en vervolgens steeds langzamer af, het is voortschrijdend omdat het gemiddelde bij iedere stap opnieuw berekend wordt.
 ```
 
 
@@ -515,7 +520,14 @@ Controleer of je uitkomst overeenkomt met de theorie en verifieer hiermee de cod
 ```
 
 ```python
-### YOUR CODE HERE ###
+#Berekening druk
+m=p.m
+A=BOX_SIZE_0**2
+V=np.sqrt(np.dot(p.v,p.v))
+
+P=m*(N/A)*V**2/2
+print('De druk is', P, 'bar')
+
 ```
 
 In [de formule voor de tweedimensionale druk](2d_pressure) kan je de structuur van de ideale gaswet herkennen. 
@@ -529,7 +541,14 @@ Herleid dezelfde formule af voor het driedimensionale geval. Laat zien welke rel
 
 ```{solution} ex-druktemp9b
 Geef hier de relatie tussen de constanten...
-### YOUR CODE HERE ###
+
+$\langle P \rangle = \frac{mN}{3V}\langle v^2 \rangle$
+
+$PV = nRT$
+
+$k_B = \frac{R}{N_A}$
+
+$\langle E_{\text{kin}} \rangle = \frac{1}{2}m\langle v^2 \rangle = \frac{3}{2}k_BT$
 ```
 
 
