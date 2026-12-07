@@ -116,11 +116,11 @@ Bekijk de waarde van `DT`. Hoe zorgt deze waaarde ervoor dat het onwaarschijnlij
 Onze simulatie modelleert dus een klein systeem zonder rekening te houden met de kracht tussen de luchtmoleculen. Je zult zien dat we toch al behoorlijk wat van de processor vragen om deze berekeningen te doen. Om een meer realistische modelsimulatie te maken is daarom een serieuze uitdaging, die veel wiskunde en programmeerervaring vraagt. Op dit ogenblik wordt dit bijvoorbeeld gevraagd bij een van de eerste opdrachten van het vak 'Computational Physics' van de master Applied Physics. 
 
 ```python tags=["NB2_init"] editable=true slideshow={"slide_type": ""}
-BOX_SIZE_0 = 10 #nm              # Hoogte en lengte startvolume
+BOX_SIZE_0 = 10             # Hoogte en lengte startvolume
 N = 40                        # Aantal deeltjes
-V_0 = 1 #nm\s                       # Startsnelheid van deeltjes
-RADIUS = 0.3 #nm                  # Straal van moleculen
-DT = 0.1 * RADIUS / V_0 #s      # Tijdstap om geen botsing te missen
+V_0 = 1                       # Startsnelheid van deeltjes
+RADIUS = 0.3               # Straal van moleculen
+DT = 0.1 * RADIUS / V_0      # Tijdstap om geen botsing te missen
 ```
 
 ### Particle class
@@ -293,7 +293,7 @@ plt.xlim(-BOX_SIZE_0/2, BOX_SIZE_0/2)
 plt.ylim(-BOX_SIZE_0/2, BOX_SIZE_0/2)
 
 for p in particles:
-    plt.plot(p.r[0], p.r[1], 'k.', ms=25)
+    plt.plot(p.r[0], p.r[1], 'k.', ms=5)
     plt.arrow(p.r[0], p.r[1], p.v[0], p.v[1], 
               head_width=0.05, head_length=0.1, color='red')
 plt.show()
