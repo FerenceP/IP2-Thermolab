@@ -59,6 +59,24 @@ V_PISTON_0 = -0.1 * V_0      # Startsnelheid van zuiger
 Zoals altijd laden we de klasse voor de gasmoleculen en de functies voor hun onderlinge interactie:
 
 ```python
+# ruimte voor uitwerking
+
+import numpy as np
+import matplotlib.pyplot as plt
+from matplotlib.animation import FuncAnimation
+from scipy.optimize import curve_fit
+
+BOX_SIZE_0 = 10              # Hoogte en lengte startvolume in nm
+N = 40                       # Aantal deeltjes
+V_0 = 0.4                    # Startsnelheid van deeltjes in nm per ps
+RADIUS = 0.3                 # Straal van moleculen in nm
+DT = 0.1 * RADIUS / V_0      # Tijdstap in ps (kort om geen botsing te missen)
+V_PISTON_0 = -0.1 * V_0      # Startsnelheid van zuiger 
+# (negatief betekent zowel links als rechts naar binnen gericht)
+
+```
+
+```python
 class ParticleClass:
     def __init__(self, m, v, r, R):
         """ maakt een deeltje (constructor) """
@@ -163,7 +181,11 @@ def create_particles(particles):
     
 def temperature(particles) -> float:
     # De oplossing van je vorige werkblad
-    ### YOUR CODE HERE ###
+    k = 1.380649e-23
+    E_kin_avg = np.mean([p.kin_energy for p in particles])
+    Temp = E_kin_avg / k
+
+    return Temp
     return 0.0
         
 def handle_collisions(particles):
@@ -310,10 +332,14 @@ def left_right_collision(particle: ParticleClass):
     global box_length, v_piston, impulse_outward
     if particle.r[0] > box_length/2 - particle.R:
         # bereken de waarde voor de positie van het deeltje, de snelheid van het deeltje en de verandering van de totale stoot (impulse_outward) voor de rechter wand
-        ### YOUR CODE HERE ###
+        particle.r[0] = np.sign(particle.r[0]) * (box_length/2 - particle.R)
+        impulse_outward += 2 * particle.m * abs(particle.v[0] - v_piston)
+        particle.v[0] = -particle.v[0] + 2 * v_piston
     elif particle.r[0] < -box_length/2 + particle.R:
         # bereken de waarde voor de positie van het deeltje, de snelheid van het deeltje en de verandering van de totale stoot (impulse_outward) voor de linker wand
-        ### YOUR CODE HERE ###
+        particle.r[0] = np.sign(particle.r[0]) * (box_length/2 - particle.R)
+        impulse_outward += 2 * particle.m * abs(particle.v[0] + v_piston)
+        particle.v[0] = -particle.v[0] - 2 * v_piston
 ```
 
 Nu moeten we de simulatie opnieuw uitvoeren, om te controleren of de functie die je zojuist hebt opgesteld ook klopt:
@@ -342,12 +368,10 @@ for i in range(num_steps):
     temperatures[i] = temperature(particles)
 
 plt.figure()
-plt.xlabel('Volume')
-plt.ylabel('Temperature')
+plt.xlabel('$Volume$ $(m^3)$')
+plt.ylabel('$Temperature$ $(K)$')
 
 temperatures = np.asarray(temperatures)
-
-### YOUR CODE HERE ###
 
 plt.plot(volumes, temperatures, '-r')
 
@@ -379,9 +403,16 @@ create_particles(particles)     # resetten deeltjes
 for i in range(num_steps):
     take_time_step(particles)
     # RUIMTE VOOR UITWERKING
-    ### YOUR CODE HERE ###
+    volumes[i] = box_length * box_height
+    pressures[i] = pressure
 
 # PLOT GRAFIEK
+plt.figure()
+plt.xlabel('$Volume$')
+plt.ylabel('$Pressure$')
+plt.plot(volumes, pressures, '-r')
+
+plt.show()
 ```
 
 Als je simulatie klopt heeft deze grafiek de vorm van een machtsfunctie met een negatieve exponent. 
@@ -396,7 +427,33 @@ _hint: dit is een experiment waarbij de wanden bewegen en de arbeid dus verander
 ```{solution} ex-arbeid-05
 Jouw antwoord hier...
 
-### YOUR CODE HERE ###
+\begin{equation}
+    PV^\gamma = \text{constant}
+\end{equation}
+
+\begin{equation}
+    P = CV^{-\gamma}
+\end{equation}
+
+\begin{equation}
+    \gamma = \frac{c_p}{c_v}
+\end{equation}
+
+\begin{equation}
+    c_v = R
+\end{equation}
+
+
+\begin{equation}
+    c_p = c_v + R = 2R
+\end{equation}
+
+
+\begin{equation}
+    \gamma = \frac{2R}{R} = 2
+\end{equation}
+
+De verwachte factor is dus -2
 
 ```
 
@@ -408,9 +465,7 @@ Wat is de eis voor een ideaal gas waar onze simulatie niet aan voldoet? Wat zou 
 ```
 
 ```{solution} ex-arbeid-07
-Jouw antwoord hier...
-
-### YOUR CODE HERE ###
+Het eigen volume van de gasdeeltjes is niet verwaarloosbaar ten opzichte van het totale gasvolume. De makkelijkste aanpassing is het verkleinen van de straal van de deeltjes.
 ```
 
 ```python
@@ -456,11 +511,19 @@ def left_right_collision(particle: ParticleClass):
     if particle.r[0] > box_length/2 - particle.R:
         # kopieer de correcte code voor de positie van het deeltje, de snelheid van het deeltje, en de stoot als gevolg van de botsing met de rechter wand uit opgave 'wandbotsing'
         # voeg nu ook de arbeid toe
-        ### YOUR CODE HERE ###
+        particle.r[0] = np.sign(particle.r[0]) * (box_length/2 - particle.R)
+        impulse_outward += 2 * particle.m * abs(particle.v[0] - v_piston)
+        delta_p = 2 * particle.m * abs(particle.v[0] - v_piston)
+        particle.v[0] = -particle.v[0] + 2 * v_piston
+        work += v_piston * delta_p
     elif particle.r[0] - particle.R < -box_length / 2:
         # kopieer de correcte code voor de positie van het deeltje, de snelheid van het deeltje, en de stoot als gevolg van de botsing met de linker wand uit opgave 'wandbotsing'
         # voeg nu ook de arbeid toe
-        ### YOUR CODE HERE ###
+        particle.r[0] = np.sign(particle.r[0]) * (box_length/2 - particle.R)
+        impulse_outward += 2 * particle.m * abs(particle.v[0] + v_piston)
+        delta_p = 2 * particle.m * abs(particle.v[0] + v_piston)
+        particle.v[0] = -particle.v[0] - 2 * v_piston
+        work += v_piston * delta_p
 
 ```
 
@@ -484,11 +547,48 @@ v_piston = V_PISTON_0
 create_particles(particles)     # resetten deeltjes 
 
 # geef hier de code voor de grafiek tijdens de 1000 tijdsstapjes waarin het volume wordt verkleind.
-### YOUR CODE HERE ###
+num_steps = 1000
+
+temperatures = np.zeros(num_steps, dtype=float)
+works = np.zeros(num_steps, dtype=float)
+
+for i in range(num_steps):
+    take_time_step(particles)
+    # RUIMTE VOOR UITWERKING
+    temperatures[i] = temperature(particles)
+    works[i] = work
+
+# PLOT GRAFIEK
+plt.figure()
+plt.xlabel('$Temperature$')
+plt.ylabel('$Work$')
+
+plt.plot(temperatures, works, '-r')
+
+plt.show()
+
 v_piston = -V_PISTON_0 # zuiger richting wordt omgedraaid
 # geef hier de code voor de grafiek tijdens de 1000 tijdsstapjes waarin het volume wordt vergroot tot de beginpositie.
 # Plot vervolgens de twee grafieken samen in een assenstelsel en geef ze een verschillende kleur.
-### YOUR CODE HERE ###
+
+temperatures_exp = np.zeros(num_steps, dtype=float)
+works_exp = np.zeros(num_steps, dtype=float)
+
+for i in range(num_steps):
+    take_time_step(particles)
+    # RUIMTE VOOR UITWERKING
+    temperatures_exp[i] = temperature(particles)
+    works_exp[i] = work
+
+# PLOT GRAFIEK
+plt.figure()
+plt.xlabel('$Temperature$')
+plt.ylabel('$Work$')
+
+plt.plot(temperatures, works, '-r')
+plt.plot(temperatures_exp, works_exp, 'b--')
+
+plt.show()
 ```
 
 ```{exercise} Afhankelijk van snelheid
@@ -506,7 +606,37 @@ box_length = BOX_SIZE_0         # zetten zuiger terug
 v_piston = 5 * V_PISTON_0
 create_particles(particles)     # resetten deeltjes
 
-### YOUR CODE HERE ###
+num_steps = 400
+
+temperatures = np.zeros(int(num_steps/2), dtype=float)
+works = np.zeros(int(num_steps/2), dtype=float)
+
+for i in range(int(num_steps/2)):
+    take_time_step(particles)
+    # RUIMTE VOOR UITWERKING
+    temperatures[i] = temperature(particles)
+    works[i] = work
+
+v_piston = -V_PISTON_0 # zuiger richting wordt omgedraaid
+
+temperatures_exp = np.zeros(int(num_steps/2), dtype=float)
+works_exp = np.zeros(int(num_steps/2), dtype=float)
+
+for i in range(int(num_steps/2)):
+    take_time_step(particles)
+    # RUIMTE VOOR UITWERKING
+    temperatures_exp[i] = temperature(particles)
+    works_exp[i] = work
+
+# PLOT GRAFIEK
+plt.figure()
+plt.xlabel('$Temperature$ (K)')
+plt.ylabel('$Work$ (J)')
+
+plt.plot(temperatures, works, '-r')
+plt.plot(temperatures_exp, works_exp, 'b--')
+
+plt.show()
 ```
 
 In deze laatste simulatie zie je (bij een correcte code) dat nog altijd netjes wordt voldaan aan de eerste hoofdwet. Ondanks dat, zie je dat het systeem niet terugkeert naar de begintoestand. In het boek wordt dit omschreven in het deel over 'quasi-equilibrium': Processen moeten voldoende traag plaatsvinden zodat er zich een evenwicht kan vormen binnen het gas. Als processen te snel plaatsvinden is er geen sprake van equilibrium en kun je de macroscopische thermodynamische formules niet langer gebruiken. 
