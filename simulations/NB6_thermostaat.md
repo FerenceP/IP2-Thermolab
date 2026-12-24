@@ -94,6 +94,17 @@ def particle_collision(p1: ParticleClass, p2: ParticleClass):
     # Botsing oplossen volgens elastische botsing in 2D
     p1.v -= 2 * m2 / (m1 + m2) * dot_product / distance_squared * delta_r
     p2.v += 2 * m1 / (m1 + m2) * dot_product / distance_squared * delta_r
+
+def create_particles(particles):
+    """ Leegmaken en opnieuw aanmaken van deeltjes  in lijst """
+    global box_length, box_height
+    particles.clear()
+    for _ in range(N):
+        vx = np.random.uniform(-V_0, V_0)
+        vy = np.random.choice([-1, 1]) * np.sqrt(V_0**2 - vx**2)        
+        x = np.random.uniform(-box_length/2 + RADIUS, box_length/2 - RADIUS)
+        y = np.random.uniform(-box_height/2 + RADIUS, box_height/2 - RADIUS)
+        particles.append(ParticleClass(m=1.0, v=[vx, vy], r=[x, y], R=RADIUS))
 ```
 
 Voor de botsingen met de wanden moeten we nu de functies gebruiken zoals je die in notebook 5 hebt ontwikkeld.
@@ -116,12 +127,19 @@ def left_right_collision(particle: ParticleClass):
     global box_length, v_piston, impulse_outward, work
     if particle.r[0] > box_length/2 - particle.R:
         # kopieer de correcte code van de functie zoals je die in het vorige werkblad hebt opgesteld
-        ### YOUR CODE HERE ###
+        particle.r[0] = np.sign(particle.r[0]) * (box_length/2 - particle.R)
+        impulse_outward += 2 * particle.m * abs(particle.v[0] - v_piston)
+        delta_p = 2 * particle.m * abs(particle.v[0] - v_piston)
+        particle.v[0] = -particle.v[0] + 2 * v_piston
+        work += v_piston * delta_p
     elif particle.r[0] < -box_length/2 + particle.R:
         # kopieer de correcte code van de functie zoals je die in het vorige werkblad hebt opgesteld
-        ### YOUR CODE HERE ###
+        particle.r[0] = np.sign(particle.r[0]) * (box_length/2 - particle.R)
+        impulse_outward += 2 * particle.m * abs(particle.v[0] + v_piston)
+        delta_p = 2 * particle.m * abs(particle.v[0] + v_piston)
+        particle.v[0] = -particle.v[0] - 2 * v_piston
+        work += v_piston * delta_p
 
-    return temp
         
 def handle_collisions(particles):
     """ alle onderlinge botsingen afhandelen voor deeltjes in lijst """
@@ -149,6 +167,14 @@ def take_time_step(particles):
     handle_collisions(particles)
     handle_walls(particles)  
 
+def temperature(particles) -> float:
+    # De oplossing van je vorige werkblad
+    k = k_B
+    E_kin_avg = np.mean([p.kin_energy for p in particles])
+    Temp = E_kin_avg / k
+
+    return Temp
+    return 0.0
 ```
 
 ## Test code
@@ -237,13 +263,32 @@ def top_down_collision(particle: ParticleClass) -> None:
         kin_voor = particle.kin_energy
         particle.r[1] = box_height/2 - particle.R
         particle.v[1] *= -1
-        ### YOUR CODE HERE ###
+        if set_temp > 0:
+            T_wand = set_temp
+            T_gas = temperature(particles)
+            v_na = np.sqrt(T_wand/T_gas) * v_voor
+        else:
+            v_na = v_voor
+
+        particle.v = v_na
+        impulse_outward += particle.m * abs(v_na[1] + v_voor[1])
+        heat += particle.kin_energy - kin_voor
+    
     elif particle.r[1] < -box_height/2 + particle.R:
         v_voor = particle.v
         kin_voor = particle.kin_energy
         particle.r[1] = -box_height/2 + particle.R
         particle.v[1] *= -1
-        ### YOUR CODE HERE ###
+        if set_temp > 0:
+            T_wand = set_temp
+            T_gas = temperature(particles)
+            v_na = np.sqrt(T_wand/T_gas) * v_voor
+        else:
+            v_na = v_voor
+        
+        particle.v = v_na
+        impulse_outward += particle.m * abs(v_na[1] + v_voor[1])
+        heat += particle.kin_energy - kin_voor
 ```
 
 Met deze nieuwe definitie van de functies, draaien we een simulatie waarin we zowel de temperatuur als de druk plotten als functie van het volume.
@@ -354,10 +399,27 @@ print(a_init)
 
 ```python tags=["NB6_9"]
 def power_law(vol, a, b, n):
-    return a * (vol-b)**n    
+    return a * (vol-b)**n  
+    
+p0 = np.mean(pressures[100:110])
+p1 = np.mean(pressures[-10:])
+V0 = np.mean(volumes[100:110])
+V1 = np.mean(volumes[-10:])
 
-### YOUR CODE HERE ###
+n_init = -np.log(p0/p1) / np.log(V0/V1)
+a_init = p0 * V0**(n_init)
+b_init = 0
 
+var, cov = curve_fit(power_law, volumes, pressures,p0=[a_init, b_init, n_init])
+
+a, b, n = var
+print(a, b, n)
+
+x_test=np.linspace(30,100,5000)
+plt.figure()
+plt.plot(volumes, pressures, '-r')
+plt.plot(volumes, power_law(volumes, *var), 'b--')
+plt.show()
 ```
 
 Als alles klopt, zie je dat de exponent van dit $(P,V)$-diagram heel dicht in de buurt zit van het gedrag dat je verwacht. Als je goed kijkt zie je dat de temperatuur voor kleinere volumes een steeds grotere afwijking vertoont. 
@@ -368,7 +430,7 @@ Als je ervan uit kan gaan dat de afvoer van warmte evenredig is met het verschil
 ```
 
 ```{solution} ex-thermostat-06
-### YOUR CODE HERE ###
+Bij een afnemend volume neemt de druk van het gas toe. Omdat de zuiger met een constante snelheid beweegt, wordt er hierdoor per tijdseenheid steeds meer arbeid op het gas verricht. De warmteafvoer door de thermostaat is evenredig met het verschil tussen de actuele temperatuur en de starttemperatuur. Om meer warmte af te kunnen voeren, moet dit temperatuurverschil toenemen. Hierdoor stijgt de temperatuur van het gas bij kleinere volumes.
 ```
 
 
@@ -383,14 +445,20 @@ Om het jezelf makkelijker te maken kun je de verschillende grootheden onafhankel
 ```
 
 ```python tags=["NB6_10"]
-plt.figure()
-plt.xlabel('Volume [nm$^{2}$]')
-plt.ylabel('Energy [J]')
+
 
 # maak de juiste combinatie van `temperatures`, `works`, en `heats` die contstant is. Let daarbij netjes op de eenheden. 
 # plot deze combinatie als functie van de `volumes`.
 
-### YOUR CODE HERE ###
+conversion = 28 * 1.7e-27 * 1e6
+
+total_energy = (N * k_B * temperatures + works - heats) * conversion
+
+plt.figure()
+plt.xlabel('Volume [nm$^{2}$]')
+plt.ylabel('Energy [J]')
+plt.plot(volumes, total_energy)
+plt.show()
 ```
 
 In het boek wordt uitgelegd dat er maar twee vormen van energieoverdracht zijn van een systeem naar de omgeving. Dit kan via warmteoverdracht of via arbeid.
